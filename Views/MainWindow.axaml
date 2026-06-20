@@ -1,0 +1,373 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:HotelBookingAvalonia.ViewModels"
+        xmlns:models="using:HotelBookingAvalonia.Models"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="820"
+        x:Class="HotelBookingAvalonia.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="hotelStay"
+        MinWidth="1100"
+        MinHeight="720"
+        Background="#F4F6F8">
+
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="InkBrush" Color="#17212B"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#637083"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#0D9488"/>
+        <SolidColorBrush x:Key="AccentDarkBrush" Color="#0F766E"/>
+        <SolidColorBrush x:Key="PanelBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="SoftBrush" Color="#EEF7F5"/>
+    </Window.Resources>
+
+    <Window.Styles>
+        <Style Selector="TextBlock.h1">
+            <Setter Property="FontSize" Value="28"/>
+            <Setter Property="FontWeight" Value="700"/>
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.h2">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="700"/>
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.meta">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+        </Style>
+        <Style Selector="Border.panel">
+            <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="18"/>
+            <Setter Property="BoxShadow" Value="0 12 28 0 #19000000"/>
+        </Style>
+        <Style Selector="Button.role">
+            <Setter Property="Padding" Value="18,10"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Background" Value="#E8EDF2"/>
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
+            <Setter Property="FontWeight" Value="600"/>
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Padding" Value="18,12"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="700"/>
+        </Style>
+        <Style Selector="Button.stepper">
+            <Setter Property="Width" Value="38"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Background" Value="#E8EDF2"/>
+            <Setter Property="FontWeight" Value="700"/>
+        </Style>
+        <Style Selector="TextBox, DatePicker, ComboBox">
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="MinHeight" Value="42"/>
+        </Style>
+    </Window.Styles>
+
+    <ScrollViewer>
+        <Grid RowDefinitions="Auto,*" Margin="24" RowSpacing="18">
+            <Border Background="#13212C" CornerRadius="8" Padding="24">
+                <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="hotelStay"
+                                   Foreground="White"
+                                   FontSize="30"
+                                   FontWeight="800"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding CurrentRoleText}" Foreground="#C9D7E4" VerticalAlignment="Center" FontWeight="700"/>
+                        <Button Classes="role" Content="Гость" Command="{Binding SetRoleCommand}" CommandParameter="Гость"/>
+                        <Button Classes="role" Content="Персонал" Command="{Binding SetRoleCommand}" CommandParameter="Персонал"/>
+                        <Button Classes="role" Content="Админ" Command="{Binding SetRoleCommand}" CommandParameter="Админ"/>
+                        <Button Classes="role" Content="Выйти" Command="{Binding LogoutCommand}" IsVisible="{Binding IsAuthenticated}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1" ColumnDefinitions="2*,1.05*" ColumnSpacing="18">
+                <StackPanel Spacing="18">
+                    <Border Classes="panel">
+                        <StackPanel Spacing="14">
+                            <StackPanel>
+                                <TextBlock Classes="h1" Text="Классы номеров"/>
+                                <TextBlock Classes="meta" Text="Все цены указаны в тенге за одну ночь."/>
+                            </StackPanel>
+
+                            <ItemsControl ItemsSource="{Binding RoomClasses}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="3"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:RoomClass">
+                                        <Border Margin="0,0,14,0" Background="#F8FAFC" CornerRadius="8" ClipToBounds="True">
+                                            <Grid RowDefinitions="150,Auto">
+                                                <Image Source="{Binding Image}" Stretch="UniformToFill"/>
+                                                <StackPanel Grid.Row="1" Margin="14" Spacing="8">
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="800" Foreground="{StaticResource InkBrush}"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding PriceText}" FontWeight="800" Foreground="{StaticResource AccentDarkBrush}"/>
+                                                    </Grid>
+                                                    <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"/>
+                                                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" Margin="0,4,0,0">
+                                                        <TextBlock Text="{Binding Area}" FontWeight="700"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Capacity}" FontWeight="700"/>
+                                                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Amenities}" Classes="meta" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                                    </Grid>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="panel" IsVisible="{Binding IsStaffLoginView}">
+                        <StackPanel Spacing="14">
+                            <TextBlock Classes="h2" Text="Вход для персонала"/>
+                            <TextBlock Classes="meta" Text="Тестовый доступ: login staff, password staff123."/>
+                            <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="12">
+                                <TextBox Text="{Binding Login}" PlaceholderText="Логин"/>
+                                <TextBox Grid.Column="1" Text="{Binding Password}" PasswordChar="*" PlaceholderText="Пароль"/>
+                                <Button Grid.Column="2" Classes="primary" Content="Войти" Command="{Binding LoginUserCommand}"/>
+                            </Grid>
+                            <TextBlock Text="{Binding LoginMessage}" Classes="meta"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="panel" IsVisible="{Binding IsStaffView}">
+                        <Grid RowDefinitions="Auto,*" ColumnDefinitions="1.25*,1*" RowSpacing="14" ColumnSpacing="16">
+                            <StackPanel Grid.ColumnSpan="2">
+                                <TextBlock Classes="h2" Text="Панель персонала"/>
+                                <TextBlock Classes="meta" Text="Персонал может менять статус брони и контактные данные гостя."/>
+                            </StackPanel>
+                            <ListBox Grid.Row="1"
+                                     ItemsSource="{Binding Bookings}"
+                                     SelectedItem="{Binding SelectedBooking}"
+                                     MinHeight="260">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:BookingRecord">
+                                        <Border Background="#F8FAFC" CornerRadius="8" Padding="14" Margin="0,0,0,10">
+                                            <Grid ColumnDefinitions="1.1*,*,Auto" ColumnSpacing="14">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding GuestName}" FontSize="16" FontWeight="800"/>
+                                                    <TextBlock Text="{Binding Phone}" Classes="meta"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="{Binding RoomClass}" FontWeight="700"/>
+                                                    <TextBlock Text="{Binding DatesText}" Classes="meta"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2" HorizontalAlignment="Right">
+                                                    <TextBlock Text="{Binding TotalText}" FontWeight="800" Foreground="{StaticResource AccentDarkBrush}" HorizontalAlignment="Right"/>
+                                                    <TextBlock Text="{Binding Status}" Classes="meta" HorizontalAlignment="Right"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <Border Grid.Row="1" Grid.Column="1" Background="#F8FAFC" CornerRadius="8" Padding="14">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Text="Редактирование брони" FontSize="16" FontWeight="800"/>
+                                    <TextBlock Text="Имя гостя" FontWeight="700"/>
+                                    <TextBox Text="{Binding SelectedBooking.GuestName}" PlaceholderText="Имя"/>
+                                    <TextBlock Text="Телефон" FontWeight="700"/>
+                                    <TextBox Text="{Binding SelectedBooking.Phone}"
+                                             PlaceholderText="77000000000"
+                                             MaxLength="13"
+                                             TextChanged="PhoneTextBox_OnTextChanged"/>
+                                    <TextBlock Text="Статус" FontWeight="700"/>
+                                    <ComboBox ItemsSource="{Binding BookingStatuses}" SelectedItem="{Binding SelectedBooking.Status}"/>
+                                    <Button Classes="primary" Content="Сохранить бронь" Command="{Binding SaveBookingCommand}"/>
+                                    <TextBlock Text="{Binding StaffMessage}" Classes="meta" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <Border Classes="panel" IsVisible="{Binding IsAdminLoginView}">
+                        <StackPanel Spacing="14">
+                            <TextBlock Classes="h2" Text="Вход администратора"/>
+                            <TextBlock Classes="meta" Text="Тестовый доступ: login admin, password admin123."/>
+                            <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="12">
+                                <TextBox Text="{Binding Login}" PlaceholderText="Логин"/>
+                                <TextBox Grid.Column="1" Text="{Binding Password}" PasswordChar="*" PlaceholderText="Пароль"/>
+                                <Button Grid.Column="2" Classes="primary" Content="Войти" Command="{Binding LoginUserCommand}"/>
+                            </Grid>
+                            <TextBlock Text="{Binding LoginMessage}" Classes="meta"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="panel" IsVisible="{Binding IsAdminView}">
+                        <StackPanel Spacing="14">
+                            <TextBlock Classes="h2" Text="Панель администратора"/>
+                            <UniformGrid Columns="4">
+                                <Border Background="{StaticResource SoftBrush}" CornerRadius="8" Padding="14" Margin="0,0,10,0">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding BookingsCountText}" FontSize="26" FontWeight="800"/>
+                                        <TextBlock Text="Броней" Classes="meta"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#EEF2FF" CornerRadius="8" Padding="14" Margin="0,0,10,0">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding RevenueText}" FontSize="24" FontWeight="800"/>
+                                        <TextBlock Text="Выручка" Classes="meta"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#FFF7ED" CornerRadius="8" Padding="14" Margin="0,0,10,0">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding OccupancyText}" FontSize="26" FontWeight="800"/>
+                                        <TextBlock Text="Загрузка" Classes="meta"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#F1F5F9" CornerRadius="8" Padding="14">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding AverageCheckText}" FontSize="24" FontWeight="800"/>
+                                        <TextBlock Text="Средний чек" Classes="meta"/>
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+
+                            <Grid ColumnDefinitions="0.85*,1.15*" ColumnSpacing="16" Margin="0,8,0,0">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="Класс номера" FontWeight="800"/>
+                                    <ListBox ItemsSource="{Binding RoomClasses}"
+                                             SelectedItem="{Binding SelectedEditableRoom}"
+                                             MinHeight="210">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate x:DataType="models:RoomClass">
+                                                <Grid ColumnDefinitions="*,Auto" Margin="6">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="700"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding PriceText}" Foreground="{StaticResource AccentDarkBrush}" FontWeight="800"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </StackPanel>
+
+                                <Border Grid.Column="1" Background="#F8FAFC" CornerRadius="8" Padding="14">
+                                    <StackPanel Spacing="10">
+                                        <TextBlock Text="Редактирование номера" FontSize="16" FontWeight="800"/>
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                            <StackPanel Spacing="6">
+                                                <TextBlock Text="Название" FontWeight="700"/>
+                                                <TextBox Text="{Binding SelectedEditableRoom.Name}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Spacing="6">
+                                                <TextBlock Text="Цена за ночь, ₸" FontWeight="700"/>
+                                                <NumericUpDown Value="{Binding SelectedEditableRoom.PricePerNight}" Minimum="0" Maximum="500000" Increment="1000"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                            <StackPanel Spacing="6">
+                                                <TextBlock Text="Площадь" FontWeight="700"/>
+                                                <TextBox Text="{Binding SelectedEditableRoom.Area}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Spacing="6">
+                                                <TextBlock Text="Вместимость" FontWeight="700"/>
+                                                <TextBox Text="{Binding SelectedEditableRoom.Capacity}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <TextBlock Text="Удобства" FontWeight="700"/>
+                                        <TextBox Text="{Binding SelectedEditableRoom.Amenities}"/>
+                                        <TextBlock Text="Описание" FontWeight="700"/>
+                                        <TextBox Text="{Binding SelectedEditableRoom.Description}" AcceptsReturn="True" MinHeight="74" TextWrapping="Wrap"/>
+                                        <Button Classes="primary" Content="Сохранить класс номера" Command="{Binding SaveRoomCommand}"/>
+                                        <TextBlock Text="{Binding AdminMessage}" Classes="meta" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <Border Grid.Column="1" Classes="panel" IsVisible="{Binding IsGuestView}">
+                    <StackPanel Spacing="16">
+                        <StackPanel>
+                            <TextBlock Classes="h2" Text="Оформить бронь"/>
+                            <TextBlock Classes="meta" Text="Гостевой режим для быстрого бронирования номера."/>
+                        </StackPanel>
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Класс номера" FontWeight="700"/>
+                            <ComboBox ItemsSource="{Binding RoomClasses}" SelectedItem="{Binding SelectedRoom}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:RoomClass">
+                                        <TextBlock Text="{Binding Name}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Имя гостя" FontWeight="700"/>
+                                <TextBox Text="{Binding GuestName}" PlaceholderText="Например, Алия"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="6">
+                                <TextBlock Text="Телефон" FontWeight="700"/>
+                                <TextBox Text="{Binding Phone}"
+                                         PlaceholderText="77000000000"
+                                         MaxLength="13"
+                                         TextChanged="PhoneTextBox_OnTextChanged"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Дата заезда" FontWeight="700"/>
+                            <DatePicker SelectedDate="{Binding CheckInDate}"/>
+                        </StackPanel>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Ночей" FontWeight="700"/>
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <Button Classes="stepper" Content="-" Command="{Binding DecreaseNightsCommand}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Nights}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18" FontWeight="800"/>
+                                    <Button Grid.Column="2" Classes="stepper" Content="+" Command="{Binding IncreaseNightsCommand}"/>
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="6">
+                                <TextBlock Text="Гостей" FontWeight="700"/>
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <Button Classes="stepper" Content="-" Command="{Binding DecreaseGuestsCommand}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Guests}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18" FontWeight="800"/>
+                                    <Button Grid.Column="2" Classes="stepper" Content="+" Command="{Binding IncreaseGuestsCommand}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Background="#F8FAFC" CornerRadius="8" Padding="16">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel>
+                                    <TextBlock Text="Итого к оплате" FontWeight="800"/>
+                                    <TextBlock Text="Расчет по выбранному классу и числу ночей" Classes="meta"/>
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Text="{Binding TotalPriceText}" FontSize="24" FontWeight="900" Foreground="{StaticResource AccentDarkBrush}" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+
+                        <Button Classes="primary" Content="Забронировать" Command="{Binding CreateBookingCommand}"/>
+                        <TextBlock Text="{Binding BookingMessage}" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+
+</Window>

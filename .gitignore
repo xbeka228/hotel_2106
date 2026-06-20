@@ -42,6 +42,8 @@ ScaffoldingReadMe.txt
 # Others
 ~$*
 *~
+.DS_Store
+*.db
 CodeCoverage/
 
 # MSBuild Binary and Structured Log
